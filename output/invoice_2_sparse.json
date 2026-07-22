@@ -1,0 +1,18 @@
+{
+  "source_file": "invoice_2_sparse.pdf",
+  "processed_at": "2026-07-22T16:05:44.669470+00:00",
+  "status": "classified",
+  "category": "Invoice",
+  "confidence": 1.0,
+  "fields": {
+    "invoice_number": null,
+    "invoice_date": "06/15/2026",
+    "due_date": null,
+    "total_amount": "$2,960.00",
+    "bill_to": null,
+    "po_number": null
+  },
+  "reason": "top category by rule score (13.0)",
+  "page_count": 1,
+  "text_char_count": 206
+}

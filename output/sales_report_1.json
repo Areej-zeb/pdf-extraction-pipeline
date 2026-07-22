@@ -1,0 +1,17 @@
+{
+  "source_file": "sales_report_1.pdf",
+  "processed_at": "2026-07-22T16:05:44.842420+00:00",
+  "status": "classified",
+  "category": "Sales Report",
+  "confidence": 1.0,
+  "fields": {
+    "report_period": "Q2 2026",
+    "region": "North America",
+    "total_sales": "$4,250,000.00",
+    "prepared_by": "Jane Doe, Sales Operations",
+    "yoy_change": "+12.5%"
+  },
+  "reason": "top category by rule score (64.0)",
+  "page_count": 1,
+  "text_char_count": 318
+}

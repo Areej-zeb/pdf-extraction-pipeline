@@ -1,0 +1,11 @@
+{
+  "source_file": "invoice-luxury.pdf",
+  "processed_at": "2026-07-22T15:07:46.715495+00:00",
+  "status": "needs_review",
+  "category": null,
+  "confidence": null,
+  "fields": {},
+  "reason": "no extractable text -- likely a scanned/image PDF; OCR out of scope",
+  "page_count": 1,
+  "text_char_count": 0
+}

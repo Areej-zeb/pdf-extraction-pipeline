@@ -1,0 +1,11 @@
+{
+  "source_file": "out_of_scope_recipe.pdf",
+  "processed_at": "2026-07-22T16:05:44.818419+00:00",
+  "status": "needs_review",
+  "category": null,
+  "confidence": 0.0,
+  "fields": {},
+  "reason": "top score 0.0 below threshold 10.0",
+  "page_count": 1,
+  "text_char_count": 237
+}

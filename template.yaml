@@ -1,0 +1,141 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Serverless text-native PDF categorization pipeline.
+  S3 raw/ -> SQS -> Lambda (rules-based classify + field extract) ->
+  DynamoDB + S3 organized/{category}/. Free-tier friendly, no OCR.
+
+Resources:
+  # --- Storage --------------------------------------------------------
+  PdfBucket:
+    Type: AWS::S3::Bucket
+    DependsOn: PdfQueuePolicy
+    Properties:
+      BucketName: pdf-extraction-areej
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      NotificationConfiguration:
+        QueueConfigurations:
+          - Event: s3:ObjectCreated:*
+            Queue: !GetAtt PdfQueue.Arn
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: raw/
+                  - Name: suffix
+                    Value: .pdf
+
+  PdfDocumentsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-documents"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: doc_id
+          AttributeType: S
+        - AttributeName: category
+          AttributeType: S
+        - AttributeName: processed_at
+          AttributeType: S
+      KeySchema:
+        - AttributeName: doc_id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: category-index
+          KeySchema:
+            - AttributeName: category
+              KeyType: HASH
+            - AttributeName: processed_at
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # --- Queueing ---------------------------------------------------------
+  PdfDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub "${AWS::StackName}-dlq"
+      MessageRetentionPeriod: 1209600 # 14 days -- max time to review failed docs
+
+  PdfQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub "${AWS::StackName}-queue"
+      VisibilityTimeout: 600 # >= 6x Lambda timeout (90s), AWS best practice
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt PdfDLQ.Arn
+        maxReceiveCount: 3
+
+  PdfQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref PdfQueue
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: s3.amazonaws.com
+            Action: SQS:SendMessage
+            Resource: !GetAtt PdfQueue.Arn
+            Condition:
+              ArnLike:
+                aws:SourceArn: arn:aws:s3:::pdf-extraction-areej
+
+  # --- Compute ----------------------------------------------------------
+  PdfProcessorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Timeout: 90
+      MemorySize: 512
+      Environment:
+        Variables:
+          BUCKET_NAME: !Ref PdfBucket
+          TABLE_NAME: !Ref PdfDocumentsTable
+      Policies:
+        - Statement:
+            - Sid: PdfBucketReadWriteDelete
+              Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:PutObject
+                - s3:DeleteObject
+              Resource: !Sub "${PdfBucket.Arn}/*"
+        - DynamoDBWritePolicy:
+            TableName: !Ref PdfDocumentsTable
+        - SQSPollerPolicy:
+            QueueName: !GetAtt PdfQueue.QueueName
+      Events:
+        SqsTrigger:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt PdfQueue.Arn
+            BatchSize: 1
+            Enabled: true
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: .
+      DockerTag: python3.12-v1
+
+Outputs:
+  BucketName:
+    Description: Upload PDFs to <this bucket>/raw/
+    Value: !Ref PdfBucket
+  QueueUrl:
+    Value: !Ref PdfQueue
+  DeadLetterQueueUrl:
+    Value: !Ref PdfDLQ
+  DocumentsTableName:
+    Value: !Ref PdfDocumentsTable
+  LambdaFunctionName:
+    Value: !Ref PdfProcessorFunction

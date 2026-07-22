@@ -1,0 +1,8 @@
+.venv
+samples
+output
+scripts
+.git
+**/__pycache__
+**/*.pyc
+README.md

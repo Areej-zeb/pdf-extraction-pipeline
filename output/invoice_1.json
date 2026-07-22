@@ -1,0 +1,18 @@
+{
+  "source_file": "invoice_1.pdf",
+  "processed_at": "2026-07-22T16:05:44.643356+00:00",
+  "status": "classified",
+  "category": "Invoice",
+  "confidence": 1.0,
+  "fields": {
+    "invoice_number": "INV-20458",
+    "invoice_date": "06/01/2026",
+    "due_date": "06/30/2026",
+    "total_amount": "$178.20",
+    "bill_to": "Contoso Manufacturing, 44 Industrial Way, Springfield",
+    "po_number": "PO-88213"
+  },
+  "reason": "top category by rule score (73.0)",
+  "page_count": 1,
+  "text_char_count": 414
+}

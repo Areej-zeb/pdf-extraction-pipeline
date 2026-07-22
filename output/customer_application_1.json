@@ -1,0 +1,17 @@
+{
+  "source_file": "customer_application_1.pdf",
+  "processed_at": "2026-07-22T16:05:44.528706+00:00",
+  "status": "classified",
+  "category": "Customer Application",
+  "confidence": 1.0,
+  "fields": {
+    "applicant_name": "John Smith",
+    "application_id": "APP-90213",
+    "application_date": "06/10/2026",
+    "date_of_birth": "01/15/1990",
+    "mailing_address": "12 Oak Street, Riverdale"
+  },
+  "reason": "top category by rule score (86.0)",
+  "page_count": 1,
+  "text_char_count": 344
+}

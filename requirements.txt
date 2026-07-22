@@ -1,0 +1,3 @@
+# Phase 1 — local core (all open-source, free)
+pdfplumber==0.11.4      # text extraction from digitally-native PDFs
+reportlab==4.2.5        # generate synthetic sample PDFs for testing only

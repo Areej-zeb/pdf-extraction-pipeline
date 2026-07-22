@@ -1,0 +1,17 @@
+{
+  "source_file": "EOD-current.pdf",
+  "processed_at": "2026-07-22T16:05:44.614267+00:00",
+  "status": "classified",
+  "category": "Sales Report",
+  "confidence": 1.0,
+  "fields": {
+    "report_period": null,
+    "region": null,
+    "total_sales": "Rs. 1,800.00",
+    "prepared_by": null,
+    "yoy_change": null
+  },
+  "reason": "top category by rule score (71.0)",
+  "page_count": 2,
+  "text_char_count": 1314
+}

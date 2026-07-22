@@ -1,0 +1,14 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "pdf-extraction-pipeline"
+resolve_s3 = true
+s3_prefix = "pdf-extraction-pipeline"
+region = "us-east-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+disable_rollback = false
+image_repositories = ["PdfProcessorFunction=481719141347.dkr.ecr.us-east-1.amazonaws.com/pdfextractionpipeline63a16042/pdfprocessorfunction6f8f514erepo"]
+
+[default.global.parameters]
+region = "us-east-1"

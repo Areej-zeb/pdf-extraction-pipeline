@@ -1,0 +1,2 @@
+# Lambda container image deps only -- no reportlab (that's sample-generation only)
+pdfplumber==0.11.4
