@@ -1,24 +1,3 @@
-"""Rule-based classification config.
-
-This is the ONLY file a business user typically needs to touch to add a
-new document category or tune accuracy -- no model training, no code
-changes to the pipeline logic.
-
-How scoring works (see classify.py):
-  - Each category has a list of (pattern, weight) signals.
-  - `keyword` signals do a case-insensitive substring search.
-  - `regex` signals do a case-insensitive regex search (use for things
-    like "Invoice #12345" or "Q[1-4] 20\\d\\d").
-  - For a document, every signal that matches contributes its weight to
-    that category's score. The category with the highest total score
-    wins, provided it clears CONFIDENCE_THRESHOLD and beats the runner-up
-    by TIE_MARGIN -- otherwise the document is routed to "needs_review".
-
-Weights are just relative importance, 1-10 is a reasonable range:
-  - 8-10: near-unique phrase for that category ("invoice number", "amount due")
-  - 4-7:  common but suggestive phrase
-  - 1-3:  weak/generic hint, only useful combined with others
-"""
 
 from __future__ import annotations
 
@@ -105,10 +84,6 @@ CATEGORY_RULES: dict[str, list[Signal]] = {
     ],
 }
 
-# A document must score at least this much in its top category to be
-# classified at all -- otherwise it's ambiguous/out-of-scope -> needs_review.
 CONFIDENCE_THRESHOLD = 10.0
 
-# If the top two categories' scores are within this fraction of each other,
-# treat it as a tie (ambiguous) -> needs_review, rather than guessing.
 TIE_MARGIN = 0.15

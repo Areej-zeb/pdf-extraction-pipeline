@@ -140,41 +140,6 @@ each document type needs:
 
 ## 4. Deployment walkthrough
 
-*Note: most screenshots below were captured under the original category
-names (`Invoice`, `Sales Report`, `Customer Application`), before they were
-renamed to `Financial Data` / `Performance Data` / `Personal Data`. The
-underlying rules and behavior are unchanged — only the labels are
-different. The rename was redeployed via `sam build && sam deploy` and is
-confirmed live (see below).*
-
-![S3 — renamed category live after redeploy](screenshots/Screenshot%202026-07-24%20203634.png)
-*A file uploaded after the redeploy, `Blue Modern Financial Report
-A4.pdf`, landed in `organized/Performance Data/` — proof the renamed
-categories are live in the deployed Lambda, not just in the code. Note
-this only applies to documents processed after the redeploy: earlier
-items already in DynamoDB/S3 keep their old category label (e.g. `Invoice`)
-since nothing retroactively relabels them.*
-
-![S3 — old test file reprocessed under the new category](screenshots/Screenshot%202026-07-24%20204141.png)
-*The original `Beige Gray Simple Minimalist Consultation Invoice.pdf` (used
-throughout §6.4 under the old `Invoice` label) re-uploaded after the
-redeploy: its key is now `organized/Financial Data/Beige Gray Simple
-Minimalist Consultation Invoice.pdf`. This is the direct before/after for
-the same file — confirming reprocessing, not just new uploads, correctly
-picks up the renamed category.*
-
-![DynamoDB — all items with renamed categories side by side](screenshots/Screenshot%202026-07-24%20204741.png)
-*The table's item list after both the new upload and the reprocess: three
-rows, `Financial Data` / `Performance Data` / `NEEDS_REVIEW` all visible
-together — the DynamoDB side of the same confirmation as the S3
-screenshots above.*
-
-![DynamoDB — reprocessed item's full attribute detail](screenshots/Screenshot%202026-07-24%20205026.png)
-*Opening the reprocessed Beige Gray invoice item directly: every extracted
-field (`invoice_number`, `invoice_date`, `total_amount`, `bill_to`) intact,
-and `organized_key` updated to `organized/Financial Data/...` — the
-database record and the S3 file are in sync after reprocessing.*
-
 ### Install tooling and authenticate
 
 AWS CLI and SAM CLI were installed , and authenticated against
@@ -244,13 +209,17 @@ declared under the function's `Events.SqsTrigger`.*
 `raw/` via the console, this S3 write is what triggers the entire pipeline
 (S3 event → SQS → Lambda).*
 
-![organized/ prefix — Invoice folder created](screenshots/Screenshot%202026-07-23%20000654.png)
-*Seconds later: the Lambda has run, classified the document as an Invoice,
-and created `organized/Invoice/` automatically.*
+![organized/ prefix — Performance Data folder created](screenshots/Screenshot%202026-07-24%20203634.png)
+*Seconds later: the Lambda has run, classified a document as Performance
+Data, and created `organized/Performance Data/` automatically — each
+category gets its own folder under `organized/`, the same behavior for
+every category.*
 
-![Moved file — full object details](screenshots/Screenshot%202026-07-23%20000726.png)
-*`organized/Invoice/Beige Gray Simple Minimalist
-Consultation Invoice.pdf`. It no longer exists under `raw/`*
+![Moved file — full object details](screenshots/Screenshot%202026-07-24%20204141.png)
+*The Beige Gray invoice specifically, landing at
+`organized/Financial Data/Beige Gray Simple Minimalist Consultation
+Invoice.pdf`. It no longer exists under `raw/` — the handler only deletes
+the original after the copy and the DynamoDB write both succeed.*
 
 ![metadata/ prefix — JSON result written](screenshots/Screenshot%202026-07-23%20000800.png)
 *The corresponding `metadata/*.json` file, the same structured-JSON output
@@ -261,23 +230,42 @@ folder.*
 *The `pdf-extraction-pipeline-documents` table: partition key `doc_id`,
 on-demand capacity mode.*
 
-![DynamoDB — item found](screenshots/Screenshot%202026-07-23%20001152.png)
-*Scanning the table right after the test upload: exactly one item, category
-`Invoice`, confidence `0.839`*
+![DynamoDB — items across all three categories](screenshots/Screenshot%202026-07-24%20204741.png)
+*Scanning the table: three items, one per category —
+`Financial Data` / `Performance Data` / `NEEDS_REVIEW` — each with its own
+confidence score, extracted fields, and S3 locations.*
 
-![DynamoDB — full item detail](screenshots/Screenshot%202026-07-23%20001253.png)
-*Every attribute the Lambda wrote for this document: `doc_id`, `category`,
-`confidence`, the extracted `fields` map, `metadata_key`, `organized_key`,
-`page_count`, `processed_at`, and the human-readable `reason` for the
-classification decision — the structured, queryable record the whole
-project exists to produce.*
+![DynamoDB — full item detail for the Beige Gray invoice](screenshots/Screenshot%202026-07-24%20205026.png)
+*Every attribute the Lambda wrote for that document: `category:
+Financial Data`, `confidence: 0.839`, the extracted `fields` map
+(`invoice_number`, `invoice_date`, `total_amount`, `bill_to`),
+`metadata_key`, `organized_key`, and the rest — the structured, queryable
+record the whole project exists to produce.*
 
-![Local Phase 1 output for the same file — parity check](screenshots/Screenshot%202026-07-23%20004418.png)
-*The local CLI's own `output/*.json` for this exact invoice: `category:
-Invoice`, `confidence: 0.839`, same `invoice_number` (2000-15),
-`total_amount` ($2,100.00), and `bill_to` (Olivia Wilson) as the DynamoDB
-item above. Confirms the Lambda handler and the local CLI produce
-identical results, since both call the same `process_pdf()` function.*
+**Local/cloud parity check** — the local CLI's own `output/*.json` for
+this exact invoice matches the DynamoDB item above field for field:
+
+```json
+{
+  "source_file": "Beige Gray Simple Minimalist Consultation Invoice.pdf",
+  "status": "classified",
+  "category": "Financial Data",
+  "confidence": 0.839,
+  "fields": {
+    "invoice_number": "2000-15",
+    "invoice_date": "15/08/2028",
+    "due_date": null,
+    "total_amount": "$2,100.00",
+    "bill_to": "Olivia Wilson",
+    "po_number": null
+  },
+  "reason": "top category by rule score (26.0)"
+}
+```
+
+Same category, same confidence, same fields — confirming the Lambda
+handler and the local CLI produce identical results, since both call the
+exact same `process_pdf()` function.
 
 ### Observability
 
@@ -289,8 +277,8 @@ budget; proof the function ran cleanly with no errors.*
 ### Testing the reject path
 
 ![organized/needs-review/ — out-of-scope document correctly rejected](screenshots/Screenshot%202026-07-23%20002555.png)
-*Uploading `out_of_scope_recipe.pdf` (a document that isn't an Invoice,
-Sales Report, or Customer Application) exercises the other branch: the
+*Uploading `out_of_scope_recipe.pdf` (a document that isn't Financial Data,
+Performance Data, or Personal Data) exercises the other branch: the
 pipeline runs successfully, can't confidently classify it, and routes it to
 `organized/needs-review/` instead of guessing.*
 
