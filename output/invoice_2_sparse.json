@@ -1,8 +1,8 @@
 {
   "source_file": "invoice_2_sparse.pdf",
-  "processed_at": "2026-07-22T16:05:44.669470+00:00",
+  "processed_at": "2026-07-24T14:49:31.062043+00:00",
   "status": "classified",
-  "category": "Invoice",
+  "category": "Financial Data",
   "confidence": 1.0,
   "fields": {
     "invoice_number": null,

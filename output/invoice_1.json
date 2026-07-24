@@ -1,8 +1,8 @@
 {
   "source_file": "invoice_1.pdf",
-  "processed_at": "2026-07-22T16:05:44.643356+00:00",
+  "processed_at": "2026-07-24T14:49:30.994025+00:00",
   "status": "classified",
-  "category": "Invoice",
+  "category": "Financial Data",
   "confidence": 1.0,
   "fields": {
     "invoice_number": "INV-20458",

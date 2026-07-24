@@ -1,8 +1,8 @@
 {
   "source_file": "sales_report_1.pdf",
-  "processed_at": "2026-07-22T16:05:44.842420+00:00",
+  "processed_at": "2026-07-24T14:49:31.490598+00:00",
   "status": "classified",
-  "category": "Sales Report",
+  "category": "Performance Data",
   "confidence": 1.0,
   "fields": {
     "report_period": "Q2 2026",

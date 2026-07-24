@@ -22,7 +22,10 @@ synthetic sample PDFs, before anything touches AWS.
 
 ## How classification works
 
-Each category (`Invoice`, `Sales Report`, `Customer Application`) has a list
+Categories are named after the **type of data extracted**, not the document
+type — this makes searching more useful downstream (e.g. "find everything
+with financial data" instead of needing to know that means invoices). Each
+category (`Financial Data`, `Performance Data`, `Personal Data`) has a list
 of weighted keyword/regex signals in `rules.py`. A document's text is scored
 against every category's signals; the highest-scoring category wins **only
 if**:
@@ -45,9 +48,9 @@ Per-category regex extractors in `src/pdf_pipeline/fields.py`:
 
 | Category | Fields extracted |
 |---|---|
-| Invoice | invoice_number, invoice_date, due_date, total_amount, bill_to, po_number |
-| Sales Report | report_period, region, total_sales, prepared_by, yoy_change |
-| Customer Application | applicant_name, application_id, application_date, date_of_birth, mailing_address |
+| Financial Data | invoice_number, invoice_date, due_date, total_amount, bill_to, po_number |
+| Performance Data | report_period, region, total_sales, prepared_by, yoy_change |
+| Personal Data | applicant_name, application_id, application_date, date_of_birth, mailing_address |
 
 ## Project layout
 
@@ -81,10 +84,10 @@ python -m venv .venv
 
 | File | Result | What it proves |
 |---|---|---|
-| `invoice_1.pdf` | Invoice, 100% | Clean high-confidence classification + all 6 fields extracted correctly |
-| `invoice_2_sparse.pdf` | Invoice, 100% | Keyword-sparse invoice still classified correctly |
-| `sales_report_1.pdf` | Sales Report, 100% | Clean classification + all 5 fields correct |
-| `customer_application_1.pdf` | Customer Application, 100% | Clean classification + all 5 fields correct |
+| `invoice_1.pdf` | Financial Data, 100% | Clean high-confidence classification + all 6 fields extracted correctly |
+| `invoice_2_sparse.pdf` | Financial Data, 100% | Keyword-sparse invoice still classified correctly |
+| `sales_report_1.pdf` | Performance Data, 100% | Clean classification + all 5 fields correct |
+| `customer_application_1.pdf` | Personal Data, 100% | Clean classification + all 5 fields correct |
 | `ambiguous_mixed.pdf` | **needs_review** (27 vs 26, tied) | Tie-detection safety net — won't guess between two close categories |
 | `out_of_scope_recipe.pdf` | **needs_review** (score 0) | Out-of-scope document correctly rejected, not force-classified |
 | `scanned_no_text.pdf` | **needs_review** (no text layer) | No-OCR guardrail: image-only/scanned PDFs are flagged, never silently mis-processed |
@@ -143,7 +146,7 @@ force-classified. One real gap was found and fixed:
 
 - `EOD-current.pdf` (a pharmacy end-of-day sales report) scored only 6/10
   on the confidence threshold and was flagged `needs_review`, because
-  `rules.py`'s Sales Report signals were tuned toward corporate
+  `rules.py`'s Performance Data signals were tuned toward corporate
   quarterly-report vocabulary ("quarterly sales", "region", "forecast") and
   didn't recognize retail/POS phrasing ("Net Sales", "Profit Summary",
   "Revenue by Payment Method", "Transactions"). Added those as new signals
@@ -182,7 +185,7 @@ src/pdf_pipeline/lambda_handler.py   SQS-triggered entry point, wraps process_pd
 | `PdfBucket` (S3) | `raw/` = intake, `organized/{category}/` = sorted output, `metadata/` = JSON results |
 | `PdfQueue` + `PdfDLQ` (SQS) | Buffers S3 events; failed messages (Lambda errors after 3 retries) land in the DLQ for review |
 | `PdfProcessorFunction` (Lambda) | Container image; downloads the PDF, runs `process_pdf()`, writes results |
-| `PdfDocumentsTable` (DynamoDB) | PK `doc_id`, GSI `category-index` for "all Invoices" style queries; pay-per-request billing |
+| `PdfDocumentsTable` (DynamoDB) | PK `doc_id`, GSI `category-index` for "all Financial Data" style queries; pay-per-request billing |
 
 Note the two review queues serve different failure modes: SQS **DLQ** =
 technical failure (Lambda crashed/timed out repeatedly); S3

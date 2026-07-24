@@ -3,8 +3,9 @@
 Built a pipeline that:
 
 - ingests these PDFs automatically
-- works out what kind of document each one is (Invoice / Sales Report /
-  Customer Application)
+- works out what kind of data each one contains (Financial Data /
+  Performance Data / Personal Data) — categorized by data type, not
+  document type, so searching maps directly to what you're looking for
 - pulls out the key fields for each type
 - stores everything in a structured, searchable way
 - runs **serverless**, on **free-tier/open-source** tooling, with **no paid
@@ -68,12 +69,15 @@ Code: `src/pdf_pipeline/{extract,rules,classify,fields,pipeline}.py`, CLI in
 
 ### How classification works
 
-Each category (`Invoice`, `Sales Report`, `Customer Application`) has a list
-of weighted keyword/regex signals in `rules.py` — e.g. `"invoice number"` is
-worth 9 points for Invoice, `"bill to"` is worth 7, a bare `"invoice"` is
-worth 5. Every signal that matches the document's text contributes its
-weight to that category's running score. The highest-scoring category wins
-**only if**:
+Categories are named after the type of data extracted, not the document
+type — e.g. an invoice and a purchase order both land in `Financial Data`,
+because that's the useful thing to search by later. Each category
+(`Financial Data`, `Performance Data`, `Personal Data`) has a list of
+weighted keyword/regex signals in `rules.py` — e.g. `"invoice number"` is
+worth 9 points for Financial Data, `"bill to"` is worth 7, a bare
+`"invoice"` is worth 5. Every signal that matches the document's text
+contributes its weight to that category's running score. The
+highest-scoring category wins **only if**:
 
 1. its score clears a minimum confidence threshold (10 points), **and**
 2. it beats the runner-up by a clear margin (15%)
@@ -96,9 +100,9 @@ each document type needs:
 
 | Category | Fields extracted |
 |---|---|
-| Invoice | invoice_number, invoice_date, due_date, total_amount, bill_to, po_number |
-| Sales Report | report_period, region, total_sales, prepared_by, yoy_change |
-| Customer Application | applicant_name, application_id, application_date, date_of_birth, mailing_address |
+| Financial Data | invoice_number, invoice_date, due_date, total_amount, bill_to, po_number |
+| Performance Data | report_period, region, total_sales, prepared_by, yoy_change |
+| Personal Data | applicant_name, application_id, application_date, date_of_birth, mailing_address |
 
 ---
 
@@ -116,7 +120,7 @@ each document type needs:
 - **`PdfQueuePolicy`**: grants the S3 service principal permission to send
   messages to the queue, scoped to only this bucket.
 - **`PdfDocumentsTable`** (DynamoDB): partition key `doc_id`, a
-  `category-index` GSI for "all Invoices"-style queries, pay-per-request
+  `category-index` GSI for "all Financial Data"-style queries, pay-per-request
   billing
 - **`PdfProcessorFunction`** (Lambda): the container image, triggered by
   the SQS queue (batch size 1; one PDF per invocation, for simplicity).
@@ -135,6 +139,13 @@ each document type needs:
 ---
 
 ## 4. Deployment walkthrough
+
+*Note: the screenshots below were captured under the original category
+names (`Invoice`, `Sales Report`, `Customer Application`), before they were
+renamed to `Financial Data` / `Performance Data` / `Personal Data`. The
+underlying rules and behavior are unchanged — only the labels are
+different. A `sam build && sam deploy` is needed to push the renamed
+categories to the live Lambda.*
 
 ### Install tooling and authenticate
 

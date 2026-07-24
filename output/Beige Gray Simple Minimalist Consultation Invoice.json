@@ -1,8 +1,8 @@
 {
   "source_file": "Beige Gray Simple Minimalist Consultation Invoice.pdf",
-  "processed_at": "2026-07-22T16:05:44.303648+00:00",
+  "processed_at": "2026-07-24T14:49:30.014535+00:00",
   "status": "classified",
-  "category": "Invoice",
+  "category": "Financial Data",
   "confidence": 0.839,
   "fields": {
     "invoice_number": "2000-15",

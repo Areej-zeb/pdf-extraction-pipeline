@@ -41,7 +41,7 @@ class Signal:
 # --- Category definitions ----------------------------------------------
 
 CATEGORY_RULES: dict[str, list[Signal]] = {
-    "Invoice": [
+    "Financial Data": [
         Signal("invoice number", 9),
         Signal("invoice #", 9),
         Signal(r"invoice\s*(no\.?|#|number)\s*[:#]?\s*[a-z0-9-]+", 9, SignalType.REGEX),
@@ -58,7 +58,7 @@ CATEGORY_RULES: dict[str, list[Signal]] = {
         Signal("remit payment", 6),
         Signal(r"\$\s?\d+[,.]?\d*\s*(usd)?\s*(due|total)", 5, SignalType.REGEX),
     ],
-    "Sales Report": [
+    "Performance Data": [
         Signal("sales report", 9),
         Signal("quarterly sales", 8),
         Signal("monthly sales", 8),
@@ -87,7 +87,7 @@ CATEGORY_RULES: dict[str, list[Signal]] = {
         Signal("items sold", 5),
         Signal("revenue by", 5),
     ],
-    "Customer Application": [
+    "Personal Data": [
         Signal("application form", 9),
         Signal("customer application", 9),
         Signal("applicant name", 8),

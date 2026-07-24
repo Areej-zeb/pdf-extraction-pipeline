@@ -108,9 +108,9 @@ def extract_customer_application_fields(text: str) -> dict:
 
 
 FIELD_EXTRACTORS = {
-    "Invoice": extract_invoice_fields,
-    "Sales Report": extract_sales_report_fields,
-    "Customer Application": extract_customer_application_fields,
+    "Financial Data": extract_invoice_fields,
+    "Performance Data": extract_sales_report_fields,
+    "Personal Data": extract_customer_application_fields,
 }
 
 

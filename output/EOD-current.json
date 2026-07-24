@@ -1,8 +1,8 @@
 {
   "source_file": "EOD-current.pdf",
-  "processed_at": "2026-07-22T16:05:44.614267+00:00",
+  "processed_at": "2026-07-24T14:49:30.885806+00:00",
   "status": "classified",
-  "category": "Sales Report",
+  "category": "Performance Data",
   "confidence": 1.0,
   "fields": {
     "report_period": null,
