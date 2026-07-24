@@ -140,12 +140,28 @@ each document type needs:
 
 ## 4. Deployment walkthrough
 
-*Note: the screenshots below were captured under the original category
+*Note: most screenshots below were captured under the original category
 names (`Invoice`, `Sales Report`, `Customer Application`), before they were
 renamed to `Financial Data` / `Performance Data` / `Personal Data`. The
 underlying rules and behavior are unchanged — only the labels are
-different. A `sam build && sam deploy` is needed to push the renamed
-categories to the live Lambda.*
+different. The rename was redeployed via `sam build && sam deploy` and is
+confirmed live (see below).*
+
+![S3 — renamed category live after redeploy](screenshots/Screenshot%202026-07-24%20203634.png)
+*A file uploaded after the redeploy, `Blue Modern Financial Report
+A4.pdf`, landed in `organized/Performance Data/` — proof the renamed
+categories are live in the deployed Lambda, not just in the code. Note
+this only applies to documents processed after the redeploy: earlier
+items already in DynamoDB/S3 keep their old category label (e.g. `Invoice`)
+since nothing retroactively relabels them.*
+
+![S3 — old test file reprocessed under the new category](screenshots/Screenshot%202026-07-24%20204141.png)
+*The original `Beige Gray Simple Minimalist Consultation Invoice.pdf` (used
+throughout §6.4 under the old `Invoice` label) re-uploaded after the
+redeploy: its key is now `organized/Financial Data/Beige Gray Simple
+Minimalist Consultation Invoice.pdf`. This is the direct before/after for
+the same file — confirming reprocessing, not just new uploads, correctly
+picks up the renamed category.*
 
 ### Install tooling and authenticate
 
