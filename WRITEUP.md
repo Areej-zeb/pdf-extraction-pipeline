@@ -163,6 +163,18 @@ Minimalist Consultation Invoice.pdf`. This is the direct before/after for
 the same file — confirming reprocessing, not just new uploads, correctly
 picks up the renamed category.*
 
+![DynamoDB — all items with renamed categories side by side](screenshots/Screenshot%202026-07-24%20204741.png)
+*The table's item list after both the new upload and the reprocess: three
+rows, `Financial Data` / `Performance Data` / `NEEDS_REVIEW` all visible
+together — the DynamoDB side of the same confirmation as the S3
+screenshots above.*
+
+![DynamoDB — reprocessed item's full attribute detail](screenshots/Screenshot%202026-07-24%20205026.png)
+*Opening the reprocessed Beige Gray invoice item directly: every extracted
+field (`invoice_number`, `invoice_date`, `total_amount`, `bill_to`) intact,
+and `organized_key` updated to `organized/Financial Data/...` — the
+database record and the S3 file are in sync after reprocessing.*
+
 ### Install tooling and authenticate
 
 AWS CLI and SAM CLI were installed , and authenticated against
